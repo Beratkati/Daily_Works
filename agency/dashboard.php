@@ -36,7 +36,11 @@ require __DIR__ . '/../includes/header.php';
 <div class="container">
     <div class="section-title">
         <h1>Ajans Paneli</h1>
-        <a href="<?= e(url('agency/job-form.php')) ?>" class="btn btn-primary">Yeni İlan Ekle</a>
+        <div class="actions-row">
+            <a href="<?= e(url('agency/profile.php')) ?>" class="btn btn-outline">Şirket Bilgilerim</a>
+            <a href="<?= e(url('agency/notifications.php')) ?>" class="btn btn-outline">Bildirimler</a>
+            <a href="<?= e(url('agency/job-form.php')) ?>" class="btn btn-primary">İlan Ver</a>
+        </div>
     </div>
 
     <p>Hoş geldiniz, <strong><?= e(current_user()['company_name'] ?? current_user()['full_name']) ?></strong></p>
@@ -73,7 +77,7 @@ require __DIR__ . '/../includes/header.php';
                                 <td><?= e($app['job_title']) ?></td>
                                 <td><?= e($app['worker_name']) ?></td>
                                 <td><?= e($app['worker_phone'] ?? '-') ?></td>
-                                <td><span class="badge badge-muted"><?= e(status_label($app['status'])) ?></span></td>
+                                <td><span class="badge <?= e(status_badge_class($app['status'])) ?>"><?= e(status_label($app['status'])) ?></span></td>
                                 <td><?= e(date('d.m.Y H:i', strtotime($app['created_at']))) ?></td>
                             </tr>
                         <?php endforeach; ?>

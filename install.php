@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/includes/encoding.php';
 require_once __DIR__ . '/config/app.php';
 require_once __DIR__ . '/config/database.php';
 
@@ -14,7 +15,10 @@ function run_install()
         'mysql:host=' . DB_HOST . ';charset=' . DB_CHARSET,
         DB_USER,
         DB_PASS,
-        array(PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION)
+        array(
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::MYSQL_ATTR_INIT_COMMAND => 'SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci',
+        )
     );
 
     $pdo->exec(
@@ -31,6 +35,15 @@ function run_install()
             full_name VARCHAR(100) NOT NULL,
             phone VARCHAR(20) DEFAULT NULL,
             company_name VARCHAR(150) DEFAULT NULL,
+            bio TEXT DEFAULT NULL,
+            company_description TEXT DEFAULT NULL,
+            age TINYINT UNSIGNED DEFAULT NULL,
+            height_cm SMALLINT UNSIGNED DEFAULT NULL,
+            weight_kg DECIMAL(5,2) DEFAULT NULL,
+            founded_date DATE DEFAULT NULL,
+            founder_name VARCHAR(150) DEFAULT NULL,
+            company_address VARCHAR(255) DEFAULT NULL,
+            gender ENUM("female", "male", "other") DEFAULT NULL,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ) ENGINE=InnoDB'
     );
@@ -42,9 +55,25 @@ function run_install()
             title VARCHAR(150) NOT NULL,
             description TEXT NOT NULL,
             location VARCHAR(120) NOT NULL,
+            city VARCHAR(50) NOT NULL DEFAULT "İstanbul",
+            district VARCHAR(80) DEFAULT NULL,
+            profession_group VARCHAR(100) DEFAULT NULL,
             daily_wage DECIMAL(10,2) NOT NULL,
             work_date DATE NOT NULL,
             requirements TEXT DEFAULT NULL,
+            quota INT UNSIGNED NOT NULL DEFAULT 1,
+            req_gender ENUM("any","female","male") NOT NULL DEFAULT "any",
+            req_age_min TINYINT UNSIGNED DEFAULT NULL,
+            req_age_max TINYINT UNSIGNED DEFAULT NULL,
+            req_height_min SMALLINT UNSIGNED DEFAULT NULL,
+            req_height_max SMALLINT UNSIGNED DEFAULT NULL,
+            req_weight_min DECIMAL(5,2) DEFAULT NULL,
+            req_weight_max DECIMAL(5,2) DEFAULT NULL,
+            experience_required ENUM("not_required","required","preferred") NOT NULL DEFAULT "not_required",
+            salary_min DECIMAL(10,2) DEFAULT NULL,
+            salary_max DECIMAL(10,2) DEFAULT NULL,
+            meal_travel ENUM("yes","meal_only","travel_only","no") NOT NULL DEFAULT "no",
+            job_duration VARCHAR(80) DEFAULT NULL,
             status ENUM("active", "closed") NOT NULL DEFAULT "active",
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (agency_id) REFERENCES users(id) ON DELETE CASCADE,
@@ -64,6 +93,22 @@ function run_install()
             FOREIGN KEY (worker_id) REFERENCES users(id) ON DELETE CASCADE,
             UNIQUE KEY unique_application (job_id, worker_id)
         ) ENGINE=InnoDB'
+    );
+
+    $pdo->exec(
+        'CREATE TABLE IF NOT EXISTS notifications (
+            id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            user_id INT UNSIGNED NOT NULL,
+            type VARCHAR(40) NOT NULL,
+            title VARCHAR(200) NOT NULL,
+            body TEXT DEFAULT NULL,
+            link VARCHAR(255) DEFAULT NULL,
+            application_id INT UNSIGNED DEFAULT NULL,
+            is_read TINYINT(1) NOT NULL DEFAULT 0,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+            INDEX idx_user_read (user_id, is_read, created_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
     );
 
     return db();
@@ -86,26 +131,37 @@ function seed_demo_data($pdo)
     $count = (int) $pdo->query('SELECT COUNT(*) FROM jobs WHERE agency_id = ' . (int) $agencyId)->fetchColumn();
     if ($count === 0) {
         $jobInsert = $pdo->prepare(
-            'INSERT INTO jobs (agency_id, title, description, location, daily_wage, work_date, requirements, status)
-             VALUES (?, ?, ?, ?, ?, DATE_ADD(CURDATE(), INTERVAL ? DAY), ?, "active")'
+            'INSERT INTO jobs (agency_id, title, description, location, city, district, profession_group,
+             daily_wage, work_date, requirements, quota, salary_max, meal_travel, job_duration, status)
+             VALUES (?, ?, ?, ?, "İstanbul", ?, ?, ?, DATE_ADD(CURDATE(), INTERVAL ? DAY), ?, ?, ?, "yes", ?, "active")'
         );
         $jobInsert->execute(array(
             $agencyId,
             'Etkinlik Hostesi',
-            'Kongre merkezinde karsilama ve yonlendirme gorevi.',
-            'Istanbul - Bakirkoy',
+            'Kongre merkezinde karşılama ve yönlendirme görevi.',
+            'İstanbul - Bakırköy',
+            'Bakırköy',
+            'Host / Hostes',
             850,
             3,
-            'Iletisim becerisi',
+            'İletişim becerisi',
+            15,
+            850,
+            'Tam gün (8 saat)',
         ));
         $jobInsert->execute(array(
             $agencyId,
-            'Depo Yardimcisi',
-            'Urun sayimi ve paketleme destegi.',
-            'Istanbul - Tuzla',
+            'Depo Yardımcısı',
+            'Ürün sayımı ve paketleme desteği.',
+            'İstanbul - Tuzla',
+            'Tuzla',
+            'Depo & Lojistik',
             700,
             5,
-            'Fiziksel dayaniklilik',
+            'Fiziksel dayanıklılık',
+            10,
+            700,
+            '4-6 saat',
         ));
     }
 }

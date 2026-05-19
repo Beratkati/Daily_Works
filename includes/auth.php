@@ -40,8 +40,22 @@ function login_user($user)
         'email' => $user['email'],
         'role' => $user['role'],
         'full_name' => $user['full_name'],
+        'phone' => isset($user['phone']) ? $user['phone'] : null,
         'company_name' => isset($user['company_name']) ? $user['company_name'] : null,
+        'bio' => isset($user['bio']) ? $user['bio'] : null,
+        'company_description' => isset($user['company_description']) ? $user['company_description'] : null,
     );
+}
+
+function refresh_user_session($userId)
+{
+    $stmt = db()->prepare('SELECT * FROM users WHERE id = ? LIMIT 1');
+    $stmt->execute(array($userId));
+    $user = $stmt->fetch();
+
+    if ($user) {
+        login_user($user);
+    }
 }
 
 function logout_user()

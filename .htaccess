@@ -1,0 +1,5 @@
+AddDefaultCharset UTF-8
+
+<IfModule mod_php.c>
+    php_value default_charset "UTF-8"
+</IfModule>

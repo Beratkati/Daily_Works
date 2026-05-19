@@ -18,4 +18,16 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     });
   });
+
+  const durationSelect = document.querySelector('#job_duration');
+  const durationCustom = document.querySelector('#job_duration_custom');
+  if (durationSelect && durationCustom) {
+    const toggleCustom = () => {
+      const show = durationSelect.value === '__custom__';
+      durationCustom.style.display = show ? 'block' : 'none';
+      durationCustom.required = show;
+    };
+    durationSelect.addEventListener('change', toggleCustom);
+    toggleCustom();
+  }
 });

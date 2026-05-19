@@ -8,7 +8,10 @@ require_role('agency');
 $pageTitle = 'İlanlarım';
 $userId = current_user()['id'];
 
-$stmt = db()->prepare('SELECT * FROM jobs WHERE agency_id = ? ORDER BY created_at DESC');
+$stmt = db()->prepare(
+    'SELECT j.*,' . job_list_stats_sql('j') . '
+     FROM jobs j WHERE j.agency_id = ? ORDER BY j.created_at DESC'
+);
 $stmt->execute(array($userId));
 $jobs = $stmt->fetchAll();
 
@@ -29,20 +32,28 @@ require __DIR__ . '/../includes/header.php';
                 <thead>
                     <tr>
                         <th>Başlık</th>
-                        <th>Konum</th>
+                        <th>İlçe</th>
+                        <th>Meslek</th>
                         <th>Ücret</th>
                         <th>Tarih</th>
+                        <th>Kontenjan</th>
                         <th>Durum</th>
                         <th>İşlem</th>
                     </tr>
                 </thead>
                 <tbody>
                     <?php foreach ($jobs as $job): ?>
+                        <?php $jobStats = job_application_stats($job); ?>
                         <tr>
                             <td><?= e($job['title']) ?></td>
-                            <td><?= e($job['location']) ?></td>
+                            <td><?= e($job['district'] ?: format_job_location($job)) ?></td>
+                            <td><?= e($job['profession_group'] ?? '—') ?></td>
                             <td><?= e(format_money($job['daily_wage'])) ?></td>
                             <td><?= e(format_date($job['work_date'])) ?></td>
+                            <td>
+                                <span class="badge badge-info"><?= (int) $jobStats['quota'] ?> kişi</span>
+                                <span class="quota-summary"><?= e(job_quota_summary($jobStats)) ?></span>
+                            </td>
                             <td>
                                 <span class="badge <?= $job['status'] === 'active' ? 'badge-success' : 'badge-muted' ?>">
                                     <?= e(status_label($job['status'])) ?>

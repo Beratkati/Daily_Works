@@ -34,7 +34,11 @@ require __DIR__ . '/../includes/header.php';
 <div class="container">
     <div class="section-title">
         <h1>Çalışan Paneli</h1>
-        <a href="<?= e(url('worker/jobs.php')) ?>" class="btn btn-primary">İş İlanlarına Git</a>
+        <div class="actions-row">
+            <a href="<?= e(url('worker/profile.php')) ?>" class="btn btn-outline">Kişisel Bilgilerim</a>
+            <a href="<?= e(url('worker/notifications.php')) ?>" class="btn btn-outline">Bildirimler</a>
+            <a href="<?= e(url('worker/jobs.php')) ?>" class="btn btn-primary">İş Ara</a>
+        </div>
     </div>
 
     <p>Merhaba <strong><?= e(current_user()['full_name']) ?></strong>, günlük iş başvurularınızı buradan takip edebilirsiniz.</p>
@@ -60,7 +64,7 @@ require __DIR__ . '/../includes/header.php';
                         <h3><?= e($app['title']) ?></h3>
                         <p><?= e($app['location']) ?> &middot; <?= e(format_date($app['work_date'])) ?></p>
                         <span class="badge badge-primary"><?= e(format_money($app['daily_wage'])) ?></span>
-                        <span class="badge badge-muted"><?= e(status_label($app['status'])) ?></span>
+                        <span class="badge <?= e(status_badge_class($app['status'])) ?>"><?= e(status_label($app['status'])) ?></span>
                     </article>
                 <?php endforeach; ?>
             </div>
